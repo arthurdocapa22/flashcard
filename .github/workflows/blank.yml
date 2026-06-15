@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Flashcards</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg: #f3f4f6;
+            --text: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        /* Container do Flashcard com perspectiva 3D */
+        .flashcard-container {
+            width: 350px;
+            height: 250px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        /* Classe que aplica o efeito de virar */
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Estilo comum para Frente e Verso */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .card-front {
+            background-color: #ffffff;
+            color: var(--text);
+            border: 2px solid #e5e7eb;
+        }
+
+        .card-back {
+            background-color: var(--primary);
+            color: #ffffff;
+            transform: rotateY(180deg);
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-back .hint {
+            color: #c7d2fe;
+        }
+
+        /* Controles de Navegação */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        button {
+            background-color: #ffffff;
+            border: 2px solid #e5e7eb;
+            color: var(--text);
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #counter {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Flashcards de Estudo</h1>
+
+    <div class="flashcard-container" onclick="flipCard()">
+        <div class="flashcard" id="card">
+            <div class="card-face card-front">
+                <div id="front-text">Pergunta do Flashcard</div>
+                <div class="hint">Clique para ver a resposta</div>
+            </div>
+            <div class="card-face card-back">
+                <div id="back-text">Resposta do Flashcard</div>
+                <div class="hint">Clique para voltar</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="prevCard()">Anterior</button>
+        <span id="counter">1 / 3</span>
+        <button onclick="nextCard()">Próximo</button>
+    </div>
+
+    <script>
+        // Banco de dados dos seus flashcards (Você pode adicionar quantos quiser aqui)
+        const flashcards = [
+            { q: "Qual é a capital da França?", a: "Paris" },
+            { q: "Quanto é 8 x 7?", a: "56" },
+            { q: "O que significa HTML?", a: "HyperText Markup Language" },
+            { q: "Em que ano o homem pisou na Lua pela primeira vez?", a: "1969" }
+        ];
+
+        let currentIndex = 0;
+        const cardElement = document.getElementById('card');
+        const frontText = document.getElementById('front-text');
+        const backText = document.getElementById('back-text');
+        const counterElement = document.getElementById('counter');
+
+        // Função para atualizar o conteúdo do card na tela
+        function updateCard() {
+            // Remove a animação de virado para o próximo card começar pela frente
+            cardElement.classList.remove('flipped');
+            
+            // Aguarda um pequeno momento para trocar o texto caso o card estivesse virado
+            setTimeout(() => {
+                frontText.innerText = flashcards[currentIndex].q;
+                backText.innerText = flashcards[currentIndex].a;
+                counterElement.innerText = `${currentIndex + 1} / ${flashcards.length}`;
+            }, 150); 
+        }
+
+        // Função para virar o cartão
+        function flipCard() {
+            cardElement.classList.toggle('flipped');
+        }
+
+        // Avançar cartão
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            updateCard();
+        }
+
+        // Voltar cartão
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+            updateCard();
+        }
+
+        // Inicializa o primeiro card
+        updateCard();
+    </script>
+</body>
+</html>
